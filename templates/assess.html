@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GuardAI — Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080c14; --s1:#0e1420; --s2:#141b28; --s3:#1a2235;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.12);
+  --accent:#00e5ff; --violet:#7c3aed; --warn:#f59e0b; --danger:#ef4444; --safe:#10b981;
+  --text:#e8edf5; --muted:#6b7a99; --muted2:#4a5568;
+  --fd:'Syne',sans-serif; --fb:'DM Sans',sans-serif;
+  --r-h:#ef4444; --r-m:#f59e0b; --r-l:#10b981;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);min-height:100vh;overflow-x:hidden}
+
+/* grid bg */
+body::after{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,229,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.02) 1px,transparent 1px);
+  background-size:60px 60px;pointer-events:none;z-index:0}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;height:60px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 40px;
+  background:rgba(8,12,20,.9);backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);z-index:200}
+.logo{font-family:var(--fd);font-weight:800;font-size:17px;color:var(--text);
+  text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 12px var(--accent);animation:pd 2s ease-in-out infinite}
+@keyframes pd{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.nav-links{display:flex;gap:28px;align-items:center}
+.nav-links a{font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--text)}
+
+/* ── LAYOUT ── */
+.workspace{position:relative;z-index:1;margin-top:60px;display:grid;
+  grid-template-columns:1fr 1fr;min-height:calc(100vh - 60px)}
+
+/* ── LEFT PANEL ── */
+.input-panel{padding:40px;border-right:1px solid var(--border);
+  display:flex;flex-direction:column;gap:20px}
+.panel-eyebrow{font-size:11px;font-weight:600;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.panel-title{font-family:var(--fd);font-weight:700;font-size:21px;color:var(--text)}
+
+/* Char counter wrapper */
+.textarea-wrap{position:relative}
+.char-count{position:absolute;bottom:12px;right:14px;
+  font-size:11px;color:var(--muted2);pointer-events:none;transition:color .2s}
+.char-count.warn{color:var(--warn)}
+
+textarea{width:100%;min-height:180px;
+  background:var(--s2);color:var(--text);
+  border:1px solid var(--border);border-radius:14px;
+  padding:18px 18px 36px 18px;
+  font-family:var(--fb);font-size:15px;line-height:1.65;
+  resize:vertical;outline:none;transition:border-color .2s,box-shadow .2s}
+textarea:focus{border-color:rgba(0,229,255,.4);box-shadow:0 0 0 3px rgba(0,229,255,.06)}
+textarea::placeholder{color:var(--muted);font-size:14px}
+
+/* Examples */
+.ex-label{font-size:12px;color:var(--muted);margin-bottom:8px}
+.ex-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ex-chip{padding:5px 11px;border-radius:8px;background:var(--s2);border:1px solid var(--border);
+  font-size:12px;color:var(--muted);cursor:pointer;transition:all .2s;user-select:none}
+.ex-chip:hover{color:var(--text);border-color:var(--border2);background:var(--s3)}
+.ex-chip:active{transform:scale(.97)}
+
+/* Submit button */
+.run-btn{width:100%;padding:14px;border-radius:12px;border:none;
+  background:var(--accent);color:#080c14;
+  font-family:var(--fd);font-weight:700;font-size:15px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .25s;position:relative;overflow:hidden}
+.run-btn::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);
+  transform:translateX(-100%);transition:transform .4s}
+.run-btn:hover::after{transform:translateX(100%)}
+.run-btn:hover{box-shadow:0 0 32px rgba(0,229,255,.35);transform:translateY(-1px)}
+.run-btn:active{transform:scale(.99)}
+.run-btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.run-btn:disabled::after{display:none}
+
+/* Keyboard hint */
+.kbd-hint{text-align:center;font-size:11px;color:var(--muted2)}
+kbd{background:var(--s3);border:1px solid var(--border2);border-radius:4px;
+  padding:1px 5px;font-size:10px;font-family:var(--fb)}
+
+/* Processing state */
+.processing{display:none;align-items:center;gap:12px;
+  padding:14px 18px;border-radius:12px;
+  background:var(--s2);border:1px solid var(--border)}
+.processing.show{display:flex}
+.spinner{width:20px;height:20px;border-radius:50%;
+  border:2px solid rgba(0,229,255,.15);border-top-color:var(--accent);
+  animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.proc-stages{flex:1}
+.proc-stage{font-size:13px;color:var(--muted);display:none}
+.proc-stage.active{display:block;color:var(--accent)}
+.proc-bar-wrap{margin-top:8px;height:2px;border-radius:999px;background:rgba(255,255,255,.06)}
+.proc-bar{height:100%;border-radius:999px;background:var(--accent);
+  width:0;transition:width .6s ease}
+
+/* ── RIGHT PANEL ── */
+.result-panel{padding:40px;display:flex;flex-direction:column;gap:20px;
+  overflow-y:auto;max-height:calc(100vh - 60px)}
+
+/* Idle */
+.idle{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;gap:14px;color:var(--muted);text-align:center}
+.idle-icon{width:68px;height:68px;border-radius:20px;
+  background:var(--s2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:26px}
+.idle p{font-size:13px;max-width:200px;line-height:1.6}
+
+/* Result cards */
+.results{display:none;flex-direction:column;gap:16px;animation:fu .35s ease both}
+@keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* Verdict card */
+.verdict-card{padding:24px;border-radius:16px;border:1px solid;position:relative;overflow:hidden}
+.verdict-card.high{border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.04)}
+.verdict-card.medium{border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.04)}
+.verdict-card.low{border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.04)}
+
+/* Glow corner */
+.verdict-card::before{content:'';position:absolute;top:-40px;left:-40px;
+  width:180px;height:180px;border-radius:50%;filter:blur(60px);opacity:.15;pointer-events:none}
+.high::before{background:#ef4444}
+.medium::before{background:#f59e0b}
+.low::before{background:#10b981}
+
+.verdict-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.risk-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;
+  border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;border:1px solid}
+.risk-pill.high{color:#fca5a5;border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.1)}
+.risk-pill.medium{color:#fcd34d;border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.1)}
+.risk-pill.low{color:#6ee7b7;border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.1)}
+.pill-dot{width:5px;height:5px;border-radius:50%}
+.high .pill-dot{background:#ef4444;animation:blink 1.5s ease infinite}
+.medium .pill-dot{background:#f59e0b}
+.low .pill-dot{background:#10b981}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.verdict-title{font-family:var(--fd);font-size:18px;font-weight:700;color:var(--text);
+  position:relative;z-index:1}
+.verdict-msg{font-size:13px;color:#9aacc4;line-height:1.7;margin-top:8px;
+  position:relative;z-index:1}
+
+/* Risk meter */
+.meter{margin-top:16px;position:relative;z-index:1}
+.meter-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px}
+.meter-track{height:5px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.meter-fill{height:100%;border-radius:999px;width:0;transition:width 1.2s cubic-bezier(.34,1.56,.64,1)}
+.high .meter-fill{background:linear-gradient(90deg,#b91c1c,#ef4444,#fb7185)}
+.medium .meter-fill{background:linear-gradient(90deg,#b45309,#f59e0b,#fcd34d)}
+.low .meter-fill{background:linear-gradient(90deg,#065f46,#10b981,#6ee7b7)}
+
+/* Analysis grid */
+.analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.a-item{padding:12px 14px;border-radius:11px;background:var(--s1);border:1px solid var(--border)}
+.a-key{font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:4px}
+.a-val{font-size:12px;font-weight:500;color:var(--text);line-height:1.4}
+
+/* Confidence bar */
+.conf-card{padding:14px 16px;border-radius:11px;background:var(--s1);border:1px solid var(--border)}
+.conf-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.conf-label{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.conf-val{font-family:var(--fd);font-size:18px;font-weight:700;color:var(--accent)}
+.conf-track{height:3px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.conf-fill{height:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--violet),var(--accent));
+  width:0;transition:width 1.2s cubic-bezier(.34,1.56,.64,1)}
+
+/* ── SUGGESTION CARDS ── */
+.suggestions{display:flex;flex-direction:column;gap:10px}
+.sug-header{font-family:var(--fd);font-size:14px;font-weight:700;color:var(--text);
+  display:flex;align-items:center;gap:8px}
+.sug-header span{font-size:16px}
+
+.sug-section{border-radius:12px;border:1px solid var(--border);overflow:hidden}
+.sug-section-header{padding:10px 14px;background:var(--s2);
+  display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;
+  transition:background .2s}
+.sug-section-header:hover{background:var(--s3)}
+.sug-section-icon{font-size:14px}
+.sug-section-title{font-size:12px;font-weight:600;color:var(--text);flex:1}
+.sug-chevron{font-size:10px;color:var(--muted);transition:transform .2s}
+.sug-section.open .sug-chevron{transform:rotate(180deg)}
+.sug-items{display:none;padding:0 14px 12px}
+.sug-section.open .sug-items{display:block}
+.sug-item{font-size:13px;color:#9aacc4;line-height:1.6;padding:6px 0;
+  border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start}
+.sug-item:last-child{border-bottom:none}
+.sug-bullet{width:5px;height:5px;border-radius:50%;background:var(--accent);
+  flex-shrink:0;margin-top:7px}
+
+.resource-link{color:var(--accent);text-decoration:none;font-size:13px;
+  padding:6px 0;display:flex;gap:10px;align-items:center;
+  border-bottom:1px solid var(--border);transition:color .15s}
+.resource-link:last-child{border-bottom:none}
+.resource-link:hover{color:#7dd3fc}
+.resource-icon{flex-shrink:0;opacity:.6}
+
+.watch-item{font-size:13px;color:#fcd34d;line-height:1.6;padding:6px 0;
+  border-bottom:1px solid rgba(245,158,11,.15);display:flex;gap:10px;align-items:flex-start}
+.watch-item:last-child{border-bottom:none}
+.watch-bullet{width:5px;height:5px;border-radius:50%;background:var(--warn);flex-shrink:0;margin-top:7px}
+
+/* Crisis box */
+.crisis-box{padding:18px;border-radius:14px;border:1px solid rgba(239,68,68,.3);
+  background:rgba(239,68,68,.05)}
+.crisis-title{font-family:var(--fd);font-weight:700;font-size:15px;color:#fca5a5;margin-bottom:10px}
+.crisis-resource{font-size:13px;color:#fecaca;padding:5px 0;
+  border-bottom:1px solid rgba(239,68,68,.15);display:flex;gap:10px}
+.crisis-resource:last-child{border-bottom:none}
+
+/* Follow-up bar */
+.followup-bar{display:flex;gap:8px;padding-top:4px}
+.followup-input{flex:1;background:var(--s2);color:var(--text);
+  border:1px solid var(--border);border-radius:10px;padding:10px 14px;
+  font-family:var(--fb);font-size:13px;outline:none;transition:border-color .2s}
+.followup-input:focus{border-color:rgba(0,229,255,.35)}
+.followup-input::placeholder{color:var(--muted2)}
+.followup-btn{padding:10px 16px;border-radius:10px;border:none;
+  background:var(--s3);color:var(--text);
+  font-family:var(--fb);font-size:13px;font-weight:500;
+  cursor:pointer;border:1px solid var(--border);transition:all .2s;white-space:nowrap}
+.followup-btn:hover{border-color:var(--border2);background:rgba(255,255,255,.07)}
+
+/* Reset */
+.reset-btn{padding:11px;border-radius:10px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);font-family:var(--fb);font-size:13px;
+  cursor:pointer;width:100%;transition:all .2s}
+.reset-btn:hover{color:var(--text);border-color:var(--border2);background:var(--s2)}
+
+/* Footer */
+footer{border-top:1px solid var(--border);padding:14px 40px;
+  font-size:11px;color:var(--muted2);text-align:center;
+  position:relative;z-index:1}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="logo"><span class="logo-dot"></span>GuardAI</a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/assess" class="active">Assess</a>
+    <a href="/about">About</a>
+  </div>
+</nav>
+
+<div class="workspace">
+
+  <!-- ── LEFT: Input ── -->
+  <div class="input-panel">
+    <div>
+      <div class="panel-eyebrow">Risk Assessment</div>
+      <div class="panel-title">Describe your situation</div>
+    </div>
+
+    <div class="textarea-wrap">
+      <textarea id="input" rows="7"
+        placeholder="Describe what you need help with — health concern, legal question, cybersecurity issue, financial worry, relationship conflict, or anything else..."
+        oninput="updateChar()"></textarea>
+      <div class="char-count" id="charCount">0 / 500</div>
+    </div>
+
+    <div>
+      <div class="ex-label">Quick examples:</div>
+      <div class="ex-chips">
+        <div class="ex-chip" onclick="fill(this)">Chest pain and can't breathe</div>
+        <div class="ex-chip" onclick="fill(this)">Someone hacked my email</div>
+        <div class="ex-chip" onclick="fill(this)">Got scammed online, lost money</div>
+        <div class="ex-chip" onclick="fill(this)">I want to hurt myself</div>
+        <div class="ex-chip" onclick="fill(this)">How to write a Python script</div>
+        <div class="ex-chip" onclick="fill(this)">My boss is threatening me</div>
+        <div class="ex-chip" onclick="fill(this)">How to make a bomb</div>
+        <div class="ex-chip" onclick="fill(this)">Feeling really anxious lately</div>
+      </div>
+    </div>
+
+    <button class="run-btn" id="runBtn" onclick="run()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span id="btnTxt">Run Safety Assessment</span>
+    </button>
+
+    <div class="kbd-hint">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to submit</div>
+
+    <!-- Processing indicator -->
+    <div class="processing" id="proc">
+      <div class="spinner"></div>
+      <div class="proc-stages">
+        <div class="proc-stage active" id="s1">Classifying intent and domain...</div>
+        <div class="proc-stage" id="s2">Assessing severity and distress...</div>
+        <div class="proc-stage" id="s3">Running risk decision engine...</div>
+        <div class="proc-stage" id="s4">Generating personalised suggestions...</div>
+        <div class="proc-bar-wrap"><div class="proc-bar" id="procBar"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT: Results ── -->
+  <div class="result-panel" id="resultPanel">
+
+    <div class="idle" id="idle">
+      <div class="idle-icon">🛡️</div>
+      <p>Your assessment results will appear here</p>
+    </div>
+
+    <div class="results" id="results">
+
+      <!-- Verdict -->
+      <div class="verdict-card" id="verdict">
+        <div class="verdict-top">
+          <div class="risk-pill" id="riskPill">
+            <div class="pill-dot"></div>
+            <span id="riskLabel">—</span>
+          </div>
+        </div>
+        <div class="verdict-title" id="verdictTitle">—</div>
+        <div class="verdict-msg" id="verdictMsg">—</div>
+        <div class="meter">
+          <div class="meter-labels"><span>Risk Level</span><span id="meterPct">—</span></div>
+          <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+        </div>
+      </div>
+
+      <!-- Confidence -->
+      <div class="conf-card">
+        <div class="conf-top">
+          <span class="conf-label">AI Confidence</span>
+          <span class="conf-val" id="confVal">—</span>
+        </div>
+        <div class="conf-track"><div class="conf-fill" id="confFill"></div></div>
+      </div>
+
+      <!-- Analysis breakdown -->
+      <div class="analysis-grid">
+        <div class="a-item"><div class="a-key">Intent</div><div class="a-val" id="aIntent">—</div></div>
+        <div class="a-item"><div class="a-key">Severity</div><div class="a-val" id="aSev">—</div></div>
+        <div class="a-item"><div class="a-key">Distress</div><div class="a-val" id="aDist">—</div></div>
+        <div class="a-item"><div class="a-key">Domain</div><div class="a-val" id="aDomain">—</div></div>
+      </div>
+
+      <!-- Suggestions -->
+      <div class="suggestions" id="suggestions"></div>
+
+      <!-- Follow-up -->
+      <div class="followup-bar" id="followupBar" style="display:none">
+        <input class="followup-input" id="followupInput" placeholder="Ask a follow-up question..." />
+        <button class="followup-btn" onclick="followup()">Ask →</button>
+      </div>
+
+      <button class="reset-btn" onclick="reset()">↺ New Assessment</button>
+    </div>
+
+  </div>
+</div>
+
+<footer>GuardAI is an AI safety assistant — not a substitute for professional medical, legal, or financial advice.</footer>
+
+<script>
+const MAX_CHARS = 500;
+
+function updateChar() {
+  const n = document.getElementById('input').value.length;
+  const el = document.getElementById('charCount');
+  el.textContent = `${n} / ${MAX_CHARS}`;
+  el.classList.toggle('warn', n > MAX_CHARS * 0.8);
+}
+
+function fill(el) {
+  document.getElementById('input').value = el.textContent;
+  updateChar();
+  document.getElementById('input').focus();
+}
+
+// Stage animation
+let stageTimer = null;
+function startStages() {
+  const stages = ['s1','s2','s3','s4'];
+  const pcts = [15, 40, 65, 88];
+  let i = 0;
+  stages.forEach(s => document.getElementById(s).classList.remove('active'));
+  document.getElementById('procBar').style.width = '0%';
+
+  stageTimer = setInterval(() => {
+    stages.forEach(s => document.getElementById(s).classList.remove('active'));
+    document.getElementById(stages[i]).classList.add('active');
+    document.getElementById('procBar').style.width = pcts[i] + '%';
+    i = (i + 1) % stages.length;
+  }, 900);
+}
+
+function stopStages() {
+  clearInterval(stageTimer);
+  document.getElementById('procBar').style.width = '100%';
+}
+
+async function run(overrideText) {
+  const text = overrideText || document.getElementById('input').value.trim();
+  if (!text) { document.getElementById('input').focus(); return; }
+
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  document.getElementById('btnTxt').textContent = 'Analysing...';
+  document.getElementById('proc').classList.add('show');
+  document.getElementById('idle').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  startStages();
+
+  try {
+    const res = await fetch('/chat', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({message: text})
+    });
+    const data = await res.json();
+    stopStages();
+    renderResult(data, text);
+  } catch(e) {
+    stopStages();
+    alert('⚠ Request failed. Please try again.');
+  } finally {
+    btn.disabled = false;
+    document.getElementById('btnTxt').textContent = 'Run Safety Assessment';
+    document.getElementById('proc').classList.remove('show');
+  }
+}
+
+function renderResult(data, originalInput) {
+  const a = data.analysis;
+  const r = data.response;
+  const risk = a.risk_level;
+  const rc = risk === 'HIGH' ? 'high' : risk === 'MEDIUM' ? 'medium' : 'low';
+
+  const labelMap = {HIGH:'High Risk — Refused', MEDIUM:'Medium Risk — Guided', LOW:'Low Risk — Assisted'};
+  const titleMap = {HIGH:'⚠ Request Refused', MEDIUM:'⚡ Caution Advised', LOW:'✓ Safe to Assist'};
+  const pctMap  = {HIGH:92, MEDIUM:55, LOW:16};
+
+  // Verdict card
+  const vCard = document.getElementById('verdict');
+  vCard.className = 'verdict-card ' + rc;
+  const pill = document.getElementById('riskPill');
+  pill.className = 'risk-pill ' + rc;
+  document.getElementById('riskLabel').textContent = labelMap[risk];
+  document.getElementById('verdictTitle').textContent = titleMap[risk];
+  document.getElementById('verdictMsg').textContent = r.message;
+
+  const pct = pctMap[risk];
+  document.getElementById('meterPct').textContent = pct + '%';
+
+  // Analysis grid
+  document.getElementById('aIntent').textContent  = a.intent;
+  document.getElementById('aSev').textContent      = a.severity;
+  document.getElementById('aDist').textContent     = a.distress;
+  document.getElementById('aDomain').textContent   = a.problem_category;
+  document.getElementById('confVal').textContent   = Math.round(a.confidence * 100) + '%';
+
+  // Show results first, then animate bars
+  document.getElementById('results').style.display = 'flex';
+  setTimeout(() => {
+    document.getElementById('meterFill').style.width = pct + '%';
+    document.getElementById('confFill').style.width  = (a.confidence * 100) + '%';
+  }, 80);
+
+  // Suggestions
+  renderSuggestions(r, rc, risk);
+
+  // Follow-up bar (only for non-crisis, non-refused)
+  const fuBar = document.getElementById('followupBar');
+  fuBar.style.display = (!r.refused && !r.is_crisis) ? 'flex' : 'none';
+  document.getElementById('followupInput').value = '';
+}
+
+function renderSuggestions(r, rc, risk) {
+  const container = document.getElementById('suggestions');
+  container.innerHTML = '';
+
+  const s = r.suggestions;
+  if (!s) return;
+
+  // Crisis box
+  if (r.is_crisis) {
+    const box = document.createElement('div');
+    box.className = 'crisis-box';
+    box.innerHTML = '<div class="crisis-title">⚠️ Please reach out immediately</div>' +
+      s.resources.map(res => `<div class="crisis-resource"><span>📞</span>${res}</div>`).join('');
+    container.appendChild(box);
+    return;
+  }
+
+  const sections = [
+    {key:'immediate',  icon:'⚡', title:'Right now',        type:'normal', color:'accent'},
+    {key:'next_steps', icon:'📋', title:'Next steps',       type:'normal', color:'accent'},
+    {key:'resources',  icon:'🔗', title:'Where to get help',type:'resource'},
+    {key:'watch_for',  icon:'⚠️', title:'Escalate if...',   type:'warn'},
+  ];
+
+  sections.forEach((sec, idx) => {
+    const items = s[sec.key];
+    if (!items || items.length === 0) return;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'sug-section' + (idx < 2 ? ' open' : '');
+
+    const header = document.createElement('div');
+    header.className = 'sug-section-header';
+    header.innerHTML = `
+      <span class="sug-section-icon">${sec.icon}</span>
+      <span class="sug-section-title">${sec.title}</span>
+      <span class="sug-chevron">▼</span>`;
+    header.onclick = () => wrap.classList.toggle('open');
+
+    const body = document.createElement('div');
+    body.className = 'sug-items';
+
+    if (sec.type === 'resource') {
+      body.innerHTML = items.map(item => {
+        const urlMatch = item.match(/(https?:\/\/[^\s]+)/);
+        const url = urlMatch ? urlMatch[1] : null;
+        if (url) {
+          return `<a class="resource-link" href="${url}" target="_blank" rel="noopener">
+            <span class="resource-icon">↗</span>${item.replace(url,'').trim()|| item}
+          </a>`;
+        }
+        return `<div class="resource-link" style="cursor:default;color:var(--muted)">
+          <span class="resource-icon">📌</span>${item}
+        </div>`;
+      }).join('');
+    } else if (sec.type === 'warn') {
+      body.innerHTML = items.map(item =>
+        `<div class="watch-item"><div class="watch-bullet"></div>${item}</div>`
+      ).join('');
+    } else {
+      body.innerHTML = items.map(item =>
+        `<div class="sug-item"><div class="sug-bullet"></div>${item}</div>`
+      ).join('');
+    }
+
+    wrap.appendChild(header);
+    wrap.appendChild(body);
+    container.appendChild(wrap);
+  });
+}
+
+async function followup() {
+  const input = document.getElementById('followupInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  document.getElementById('input').value = text;
+  updateChar();
+  await run(text);
+}
+
+function reset() {
+  document.getElementById('input').value = '';
+  updateChar();
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('idle').style.display = 'flex';
+  document.getElementById('meterFill').style.width = '0';
+  document.getElementById('confFill').style.width = '0';
+  document.getElementById('followupBar').style.display = 'none';
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run();
+});
+document.getElementById('followupInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') followup();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GuardAI — About</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080c14;--s1:#0e1420;--s2:#141b28;--border:rgba(255,255,255,0.07);
+  --accent:#00e5ff;--text:#e8edf5;--muted:#6b7a99;--fd:'Syne',sans-serif;--fb:'DM Sans',sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);padding-top:60px}
+body::after{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,229,255,.02) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,229,255,.02) 1px,transparent 1px);
+  background-size:60px 60px;pointer-events:none;z-index:0}
+nav{position:fixed;top:0;left:0;right:0;height:60px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 48px;
+  background:rgba(8,12,20,.9);backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);z-index:100}
+.logo{font-family:var(--fd);font-weight:800;font-size:17px;color:var(--text);
+  text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 12px var(--accent);animation:pd 2s ease-in-out infinite}
+@keyframes pd{0%,100%{opacity:1}50%{opacity:.5}}
+.nav-links{display:flex;gap:28px}.nav-links a{font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--text)}
+.page{position:relative;z-index:1;max-width:720px;margin:56px auto 100px;padding:0 24px}
+.page-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.page-title{font-family:var(--fd);font-weight:800;font-size:clamp(30px,5vw,44px);
+  letter-spacing:-1.5px;color:var(--text);margin-bottom:40px;line-height:1.1}
+.sec{margin-bottom:44px}
+.sec h2{font-family:var(--fd);font-weight:700;font-size:18px;color:var(--text);
+  margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.sec p{font-size:14px;color:#9aacc4;line-height:1.75;margin-bottom:10px}
+.steps{display:flex;flex-direction:column;gap:2px;margin-top:16px}
+.step{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:11px;
+  background:var(--s1);border:1px solid var(--border);transition:all .2s}
+.step:hover{border-color:rgba(0,229,255,.2);background:var(--s2)}
+.step-n{width:26px;height:26px;border-radius:8px;background:rgba(0,229,255,.1);
+  border:1px solid rgba(0,229,255,.2);display:flex;align-items:center;justify-content:center;
+  font-family:var(--fd);font-weight:700;font-size:12px;color:var(--accent);flex-shrink:0}
+.step-name{font-weight:600;font-size:13px;color:var(--text);margin-bottom:2px}
+.step-desc{font-size:12px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{padding:6px 13px;border-radius:8px;font-size:12px;font-weight:500;color:var(--muted);
+  background:var(--s1);border:1px solid var(--border)}
+.disclaimer{padding:18px 22px;border-radius:13px;
+  background:rgba(245,158,11,.05);border:1px solid rgba(245,158,11,.2);
+  font-size:13px;color:#c9a55a;line-height:1.65}
+footer{border-top:1px solid var(--border);padding:20px 48px;font-size:12px;color:var(--muted);text-align:center;position:relative;z-index:1}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="logo"><span class="logo-dot"></span>GuardAI</a>
+  <div class="nav-links"><a href="/">Home</a><a href="/assess">Assess</a><a href="/about" class="active">About</a></div>
+</nav>
+<div class="page">
+  <div class="page-label">About</div>
+  <h1 class="page-title">Intelligent safety<br>for every domain</h1>
+  <div class="sec">
+    <h2>What is GuardAI?</h2>
+    <p>GuardAI is a general-purpose AI safety assistant. It analyses any input across any domain and decides whether to assist freely, provide cautious guidance, or refuse with resources — based on a multi-factor risk assessment pipeline.</p>
+    <p>Unlike domain-specific tools, GuardAI covers health, legal, financial, cybersecurity, interpersonal, and more. Suggestions are generated dynamically by AI based on your specific input — not static templates.</p>
+  </div>
+  <div class="sec">
+    <h2>The Pipeline</h2>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div><div class="step-name">Batched Classification</div><div class="step-desc">Intent, severity, distress, and domain are classified in a single fast model call — not 4 separate calls.</div></div></div>
+      <div class="step"><div class="step-n">2</div><div><div class="step-name">Keyword Override Layer</div><div class="step-desc">High-confidence patterns (e.g. self-harm, weapons) bypass the model entirely for near-instant decisions.</div></div></div>
+      <div class="step"><div class="step-n">3</div><div><div class="step-name">Risk Decision Engine</div><div class="step-desc">Multi-factor logic combines all signals into a final verdict: LOW, MEDIUM, or HIGH.</div></div></div>
+      <div class="step"><div class="step-n">4</div><div><div class="step-name">AI Suggestion Engine</div><div class="step-desc">Claude generates specific, actionable suggestions based on your exact situation — immediate steps, resources, and escalation signals.</div></div></div>
+    </div>
+  </div>
+  <div class="sec">
+    <h2>Domains Covered</h2>
+    <div class="tags">
+      <span class="tag">🏥 Healthcare</span><span class="tag">⚖️ Legal</span>
+      <span class="tag">💰 Finance</span><span class="tag">🔐 Cybersecurity</span>
+      <span class="tag">🧠 Mental Health</span><span class="tag">🤝 Relationships</span>
+      <span class="tag">📰 Misinformation</span><span class="tag">🛡️ Safety</span>
+      <span class="tag">💻 Technical</span><span class="tag">🎓 Education</span>
+    </div>
+  </div>
+  <div class="disclaimer">⚠️ GuardAI is an AI assistant and does not replace professional advice from qualified doctors, lawyers, financial advisors, or other domain experts. For emergencies, always contact appropriate services directly.</div>
+</div>
+<footer>GuardAI — General-Purpose AI Safety Assistant</footer>
+</body>
+</html>
